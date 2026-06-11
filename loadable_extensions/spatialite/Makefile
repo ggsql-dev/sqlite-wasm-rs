@@ -57,7 +57,7 @@ LLVM_TARBALL       := $(SRC)/llvm-project-21.1.8.src.tar.xz
 SPATIALITE_VERSION = $(shell sed -n 's/^AC_INIT([^,]*,[[:space:]]*\([^,)]*\).*/\1/p' \
   $(SPATIALITE_SRC)/configure.ac | tr -d '[]')
 
-$(ZLIB_TARBALL):   URL := https://zlib.net/fossils/zlib-1.3.1.tar.gz
+$(ZLIB_TARBALL):   URL := https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
 $(ZLIB_TARBALL):   SHA := 9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
 $(PROJ_TARBALL):   URL := https://download.osgeo.org/proj/proj-9.7.1.tar.gz
 $(PROJ_TARBALL):   SHA := 6c097dc803c561929cdfcc46e4bf9945ea977611fb31493ad14e88edaeae260f
@@ -341,7 +341,7 @@ $(LIBCXX_A): $(LIBCXX_STAMP) | $(BUILD_DIR)
 # ---------- fetch + configure upstream dependency sources ----------
 $(ZLIB_TARBALL) $(PROJ_TARBALL) $(GEOS_TARBALL) $(RTTOPO_TARBALL) $(SPATIALITE_TARBALL) $(LLVM_TARBALL):
 	@mkdir -p $(@D)
-	curl -fL --progress-bar -o $@ $(URL)
+	curl -fL --retry 5 --retry-delay 10 --retry-all-errors --progress-bar -o $@ $(URL)
 	echo "$(SHA)  $@" | shasum -a 256 -c -
 
 $(SRC)/.zlib.extracted: $(ZLIB_TARBALL)
