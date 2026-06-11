@@ -23,6 +23,7 @@ js-sys = { version = "0.3.81", default-features = false }
 # <https://github.com/utelle/SQLite3MultipleCiphers>
 # <https://utelle.github.io/SQLite3MultipleCiphers>
 sqlite3mc = []
+loadable-extensions = []
 
 [build-dependencies]
 cc = "1"

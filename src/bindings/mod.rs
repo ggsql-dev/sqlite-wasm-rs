@@ -22,6 +22,41 @@ mod error;
 pub use bindgen::*;
 pub use error::*;
 
+#[cfg(not(feature = "loadable-extensions"))]
+pub unsafe fn sqlite3_load_extension(
+    _db: *mut sqlite3,
+    _zFile: *const ::core::ffi::c_char,
+    _zProc: *const ::core::ffi::c_char,
+    _pzErrMsg: *mut *mut ::core::ffi::c_char,
+) -> ::core::ffi::c_int {
+    // SQLITE_ERROR
+    1
+}
+
+#[cfg(not(feature = "loadable-extensions"))]
+pub unsafe fn sqlite3_enable_load_extension(
+    _db: *mut sqlite3,
+    _onoff: ::core::ffi::c_int,
+) -> ::core::ffi::c_int {
+    // SQLITE_ERROR
+    1
+}
+
+#[cfg(feature = "loadable-extensions")]
+extern "C" {
+    pub fn sqlite3_load_extension(
+        db: *mut sqlite3,
+        zFile: *const ::core::ffi::c_char,
+        zProc: *const ::core::ffi::c_char,
+        pzErrMsg: *mut *mut ::core::ffi::c_char,
+    ) -> ::core::ffi::c_int;
+
+    pub fn sqlite3_enable_load_extension(
+        db: *mut sqlite3,
+        onoff: ::core::ffi::c_int,
+    ) -> ::core::ffi::c_int;
+}
+
 use core::mem;
 
 #[must_use]

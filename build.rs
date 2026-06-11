@@ -1,5 +1,5 @@
-// SQLite compile flags tuned for WASM: no threads/dlopen, keep common extensions.
-const FULL_FEATURED: [&str; 23] = [
+// SQLite compile flags tuned for WASM: no threads, keep common extensions.
+const FULL_FEATURED: [&str; 22] = [
     "-DSQLITE_OS_OTHER",
     "-DSQLITE_USE_URI",
     // SQLite is configured for a single-threaded environment, as WebAssembly is single-threaded by default.
@@ -8,8 +8,6 @@ const FULL_FEATURED: [&str; 23] = [
     "-DSQLITE_DEFAULT_CACHE_SIZE=-16384",
     "-DSQLITE_DEFAULT_PAGE_SIZE=8192",
     "-DSQLITE_OMIT_DEPRECATED",
-    // Disable extension loading, as dynamic linking (dlopen) is not supported in WASM.
-    "-DSQLITE_OMIT_LOAD_EXTENSION",
     // In a single-threaded context, a shared cache is unnecessary.
     "-DSQLITE_OMIT_SHARED_CACHE",
     "-DSQLITE_ENABLE_UNLOCK_NOTIFY",
@@ -126,29 +124,9 @@ fn bindgen(output: &std::path::PathBuf) {
     ) -> ::core::ffi::c_int;
 }"#,
         )
-        // Block functions related to dynamic library loading, which is not available.
+        // Conditionally block load_extension functions — src/bindings/mod.rs.
         .blocklist_function("sqlite3_load_extension")
-        .raw_line(
-            r#"pub unsafe fn sqlite3_load_extension(
-    _db: *mut sqlite3,
-    _zFile: *const ::core::ffi::c_char,
-    _zProc: *const ::core::ffi::c_char,
-    _pzErrMsg: *mut *mut ::core::ffi::c_char,
-) -> ::core::ffi::c_int {
-    // SQLITE_ERROR
-    1
-}"#,
-        )
         .blocklist_function("sqlite3_enable_load_extension")
-        .raw_line(
-            r#"pub unsafe fn sqlite3_enable_load_extension(
-    _db: *mut sqlite3,
-    _onoff: ::core::ffi::c_int,
-) -> ::core::ffi::c_int {
-    // SQLITE_ERROR
-    1
-}"#,
-        )
         // Block deprecated functions that are omitted from the build via the DSQLITE_OMIT_DEPRECATED flag.
         .blocklist_function("sqlite3_profile")
         .blocklist_function("sqlite3_trace")
@@ -161,6 +139,11 @@ fn bindgen(output: &std::path::PathBuf) {
         .blocklist_function("sqlite3_prepare");
 
     bindings = bindings.clang_args(FULL_FEATURED);
+
+    #[cfg(not(feature = "loadable-extensions"))]
+    {
+        bindings = bindings.clang_arg("-DSQLITE_OMIT_LOAD_EXTENSION");
+    }
 
     #[cfg(feature = "sqlite3mc")]
     {
@@ -256,6 +239,9 @@ fn compile() {
     for flag in FULL_FEATURED {
         cc.flag(flag);
     }
+
+    #[cfg(not(feature = "loadable-extensions"))]
+    cc.flag("-DSQLITE_OMIT_LOAD_EXTENSION");
 
     #[cfg(feature = "sqlite3mc")]
     for flag in SQLITE3_MC_FEATURED {

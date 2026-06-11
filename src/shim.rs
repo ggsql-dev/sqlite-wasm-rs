@@ -218,6 +218,10 @@ pub unsafe extern "C" fn rust_sqlite_wasm_malloc(size: c_size_t) -> *mut c_void 
 
 #[no_mangle]
 pub unsafe extern "C" fn rust_sqlite_wasm_free(ptr: *mut c_void) {
+    // free(NULL) is a no-op
+    if ptr.is_null() {
+        return;
+    }
     // Only accepts pointers allocated by rust_sqlite_wasm_malloc/realloc.
     let ptr: *mut u8 = ptr.sub(ALIGN).cast();
     let size = *(ptr.cast::<usize>());
@@ -231,6 +235,10 @@ pub unsafe extern "C" fn rust_sqlite_wasm_realloc(
     ptr: *mut c_void,
     new_size: c_size_t,
 ) -> *mut c_void {
+    // realloc(NULL, n) == malloc(n)
+    if ptr.is_null() {
+        return rust_sqlite_wasm_malloc(new_size);
+    }
     // Only accepts pointers allocated by rust_sqlite_wasm_malloc/realloc.
     let ptr: *mut u8 = ptr.sub(ALIGN).cast();
     let size = *(ptr.cast::<usize>());
@@ -256,13 +264,115 @@ pub unsafe extern "C" fn rust_sqlite_wasm_calloc(num: c_size_t, size: c_size_t) 
     ptr.cast()
 }
 
+extern "C" {
+    fn rust_sqlite_wasm_strtod(s: *const c_char, p: *mut *mut c_char) -> f64;
+}
+
+#[no_mangle]
+pub unsafe extern "C" fn rust_sqlite_wasm_atof(s: *const c_char) -> f64 {
+    rust_sqlite_wasm_strtod(s, ptr::null_mut())
+}
+
 /// SQLite OS initialization entry point.
 ///
 /// This function is called by SQLite when it is initialized. It sets up the
 /// default VFS for the environment, which in this case is the in-memory VFS.
+#[cfg(feature = "loadable-extensions")]
+mod loadable_ext {
+    use alloc::string::String;
+    use core::ffi::{c_char, c_int, c_void};
+    use wasm_bindgen::prelude::wasm_bindgen;
+
+    #[wasm_bindgen]
+    extern "C" {
+        #[wasm_bindgen(js_namespace = ["globalThis", "__sqlite_ext"], js_name = dlOpen, catch)]
+        fn js_dl_open(filename: &str) -> Result<u32, wasm_bindgen::JsValue>;
+
+        #[wasm_bindgen(js_namespace = ["globalThis", "__sqlite_ext"], js_name = dlSym)]
+        fn js_dl_sym(handle: u32, symbol: &str) -> u32;
+
+        #[wasm_bindgen(js_namespace = ["globalThis", "__sqlite_ext"], js_name = dlClose)]
+        fn js_dl_close(handle: u32);
+
+        #[wasm_bindgen(js_namespace = ["globalThis", "__sqlite_ext"], js_name = dlError)]
+        fn js_dl_error() -> Option<String>;
+    }
+
+    pub unsafe extern "C" fn wasm_dl_open(
+        _vfs: *mut crate::bindings::sqlite3_vfs,
+        z_filename: *const c_char,
+    ) -> *mut c_void {
+        if z_filename.is_null() {
+            return core::ptr::null_mut();
+        }
+        let name = core::ffi::CStr::from_ptr(z_filename).to_string_lossy();
+        match js_dl_open(&name) {
+            Ok(handle) if handle != 0 => handle as *mut c_void,
+            _ => core::ptr::null_mut(),
+        }
+    }
+
+    pub unsafe extern "C" fn wasm_dl_error(
+        _vfs: *mut crate::bindings::sqlite3_vfs,
+        n_byte: c_int,
+        z_err_msg: *mut c_char,
+    ) {
+        if z_err_msg.is_null() || n_byte <= 0 {
+            return;
+        }
+        let msg = js_dl_error().unwrap_or_default();
+        let bytes = msg.as_bytes();
+        let len = core::cmp::min(bytes.len(), (n_byte - 1) as usize);
+        core::ptr::copy_nonoverlapping(bytes.as_ptr(), z_err_msg.cast(), len);
+        *z_err_msg.add(len) = 0;
+    }
+
+    pub unsafe extern "C" fn wasm_dl_sym(
+        _vfs: *mut crate::bindings::sqlite3_vfs,
+        p_handle: *mut c_void,
+        z_symbol: *const c_char,
+    ) -> Option<unsafe extern "C" fn(*mut crate::bindings::sqlite3_vfs, *mut c_void, *const c_char)>
+    {
+        if z_symbol.is_null() {
+            return None;
+        }
+        let symbol = core::ffi::CStr::from_ptr(z_symbol).to_string_lossy();
+        let handle_id = p_handle as u32;
+        let table_index = js_dl_sym(handle_id, &symbol);
+        if table_index == 0 {
+            None
+        } else {
+            Some(core::mem::transmute::<
+                u32,
+                unsafe extern "C" fn(*mut crate::bindings::sqlite3_vfs, *mut c_void, *const c_char),
+            >(table_index))
+        }
+    }
+
+    pub unsafe extern "C" fn wasm_dl_close(
+        _vfs: *mut crate::bindings::sqlite3_vfs,
+        p_handle: *mut c_void,
+    ) {
+        let handle_id = p_handle as u32;
+        js_dl_close(handle_id);
+    }
+}
+
 #[no_mangle]
 pub unsafe extern "C" fn sqlite3_os_init() -> core::ffi::c_int {
     rsqlite_vfs::memvfs::install::<WasmOsCallback>();
+
+    #[cfg(feature = "loadable-extensions")]
+    {
+        let vfs = crate::bindings::sqlite3_vfs_find(c"memvfs".as_ptr());
+        if !vfs.is_null() {
+            (*vfs).xDlOpen = Some(loadable_ext::wasm_dl_open);
+            (*vfs).xDlError = Some(loadable_ext::wasm_dl_error);
+            (*vfs).xDlSym = Some(loadable_ext::wasm_dl_sym);
+            (*vfs).xDlClose = Some(loadable_ext::wasm_dl_close);
+        }
+    }
+
     crate::bindings::SQLITE_OK
 }
 
