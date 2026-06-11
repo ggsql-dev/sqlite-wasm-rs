@@ -1,0 +1,5 @@
+# Built outputs
+*.wasm
+
+# All fetched sources and build artifacts
+build/

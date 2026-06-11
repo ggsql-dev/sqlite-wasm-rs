@@ -63,6 +63,8 @@ int rust_sqlite_wasm_atoi(const char *s);
 long rust_sqlite_wasm_strtol(const char *s, char **p, int base);
 #define strtod rust_sqlite_wasm_strtod
 double rust_sqlite_wasm_strtod(const char *s, char **p);
+#define atof rust_sqlite_wasm_atof
+double rust_sqlite_wasm_atof(const char *s);
 #define bsearch rust_sqlite_wasm_bsearch
 void *rust_sqlite_wasm_bsearch(const void *key, const void *base, size_t nel,
                                size_t width,

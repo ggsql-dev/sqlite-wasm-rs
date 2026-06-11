@@ -1,0 +1,20 @@
+/* SpatiaLite config for wasm32 — with GEOS, PROJ, and RTTOPO */
+#define OMIT_ICONV 1
+#define OMIT_FREEXL 1
+#define OMIT_GEOCALLBACKS 1
+
+#define PROJ_NEW 1
+#define PROJ_GEODESIC 1
+#define GEOS_REENTRANT 1
+#define GEOS_ONLY_REENTRANT 1
+#define GEOS_ADVANCED 1
+#define GEOS_370 1
+#define GEOS_390 1
+#define GEOS_3100 1
+#define GEOS_3110 1
+
+#define ENABLE_RTTOPO 1
+#define ENABLE_GEOPACKAGE 1
+
+#define SPATIALITE_VERSION "@VERSION@"
+#define SPATIALITE_TARGET_CPU "wasm32"

@@ -1,0 +1,37 @@
+#ifndef _LIBCPP_MUTEX
+#define _LIBCPP_MUTEX
+#include <__config>
+_LIBCPP_BEGIN_NAMESPACE_STD
+class mutex {
+public:
+    constexpr mutex() noexcept = default;
+    ~mutex() = default;
+    mutex(const mutex&) = delete;
+    mutex& operator=(const mutex&) = delete;
+    void lock() {}
+    bool try_lock() { return true; }
+    void unlock() {}
+};
+class recursive_mutex {
+public:
+    recursive_mutex() = default;
+    ~recursive_mutex() = default;
+    recursive_mutex(const recursive_mutex&) = delete;
+    recursive_mutex& operator=(const recursive_mutex&) = delete;
+    void lock() {}
+    bool try_lock() { return true; }
+    void unlock() {}
+};
+template<class _Mutex>
+class lock_guard {
+public:
+    typedef _Mutex mutex_type;
+    explicit lock_guard(mutex_type& __m) : __m_(__m) { __m_.lock(); }
+    ~lock_guard() { __m_.unlock(); }
+    lock_guard(const lock_guard&) = delete;
+    lock_guard& operator=(const lock_guard&) = delete;
+private:
+    mutex_type& __m_;
+};
+_LIBCPP_END_NAMESPACE_STD
+#endif

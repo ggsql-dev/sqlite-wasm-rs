@@ -1,0 +1,34 @@
+diff --git a/src/iso19111/factory.cpp b/src/iso19111/factory.cpp
+--- a/src/iso19111/factory.cpp
++++ b/src/iso19111/factory.cpp
+@@ -56,6 +56,7 @@
+ #include <cstdlib>
+ #include <cstring>
+ #include <functional>
++#include <charconv>
+ #include <iomanip>
+ #include <limits>
+ #include <locale>
+@@ -476,12 +477,16 @@
+             for (int i = 0; i < column_count; i++) {
+                 if (useMaxFloatPrecision &&
+                     sqlite3_column_type(stmt, i) == SQLITE_FLOAT) {
+-                    // sqlite3_column_text() does not use maximum precision
+-                    std::ostringstream buffer;
+-                    buffer.imbue(std::locale::classic());
+-                    buffer << std::setprecision(18);
+-                    buffer << sqlite3_column_double(stmt, i);
+-                    row[i] = buffer.str();
++                    // Round-trip-exact double->string. PROJ's original
++                    // ostringstream<<setprecision(18) routes through the
++                    // freestanding wasm snprintf shim (eyalroz/printf), which
++                    // mis-formats doubles at full precision; std::to_chars
++                    // (ryu) is correct and locale-independent.
++                    char buf[64];
++                    row[i].assign(
++                        buf, std::to_chars(buf, buf + sizeof(buf),
++                                           sqlite3_column_double(stmt, i))
++                                 .ptr);
+                 } else {
+                     const char *txt = reinterpret_cast<const char *>(
+                         sqlite3_column_text(stmt, i));

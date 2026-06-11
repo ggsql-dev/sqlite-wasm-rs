@@ -1,0 +1,25 @@
+/* config.h for wasm32 build */
+#define PACKAGE "libspatialite"
+#define PACKAGE_VERSION "@VERSION@"
+#define HAVE_STDLIB_H 1
+#define HAVE_STRING_H 1
+#define HAVE_MATH_H 1
+#define HAVE_FLOAT_H 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_STDINT_H 1
+
+/* Mirror gaiaconfig.h settings for files that include config.h directly */
+#define PROJ_NEW 1
+#define PROJ_GEODESIC 1
+#define GEOS_REENTRANT 1
+#define GEOS_ONLY_REENTRANT 1
+#define GEOS_ADVANCED 1
+#define GEOS_370 1
+#define GEOS_390 1
+#define GEOS_3100 1
+#define GEOS_3110 1
+#define ENABLE_RTTOPO 1
+#define ENABLE_GEOPACKAGE 1
+#define OMIT_ICONV 1
+#define OMIT_FREEXL 1
+#define OMIT_GEOCALLBACKS 1

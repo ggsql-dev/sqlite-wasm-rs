@@ -1,0 +1,40 @@
+Index: src/spatialite/spatialite.c
+==================================================================
+--- a/src/spatialite/spatialite.c	
++++ b/src/spatialite/spatialite.c	
+@@ -26204,10 +26204,15 @@
+     double area = 0.0;
+     int ret;
+     int use_ellipsoid = -1;
+ #ifdef ENABLE_RTTOPO		/* only if RTTOPO is enabled */
+     double a;
++    double b;
++    double rf;
++    sqlite3 *sqlite = sqlite3_context_db_handle (context);
++#elif defined(PROJ_GEODESIC)
++    double a;
+     double b;
+     double rf;
+     sqlite3 *sqlite = sqlite3_context_db_handle (context);
+ #endif /* end RTTOPO conditional */
+     gaiaGeomCollPtr geo = NULL;
+@@ -26329,16 +26334,16 @@
+     double sum_perimeter = 0.0;
+     int nlns = 0;
+     int npgs = 0;
+     int ret;
+     int use_ellipsoid = -1;
+-#ifdef ENABLE_RTTOPO		/* only if RTTOPO is enabled */
++#if defined(ENABLE_RTTOPO) || defined(PROJ_GEODESIC)
+     double a;
+     double b;
+     double rf;
+     sqlite3 *sqlite = sqlite3_context_db_handle (context);
+-#endif /* end RTTOPO conditional */
++#endif /* end RTTOPO/PROJ_GEODESIC conditional */
+     gaiaGeomCollPtr geo = NULL;
+     gaiaLinestringPtr ln;
+     gaiaPolygonPtr pg;
+     int gpkg_amphibious = 0;
+     int gpkg_mode = 0;
+

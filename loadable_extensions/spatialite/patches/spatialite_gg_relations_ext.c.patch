@@ -1,0 +1,470 @@
+Index: src/gaiageo/gg_relations_ext.c
+==================================================================
+--- a/src/gaiageo/gg_relations_ext.c	
++++ b/src/gaiageo/gg_relations_ext.c	
+@@ -463,12 +463,12 @@
+     GEOSGeom_destroy (g1);
+     GEOSGeom_destroy (g2);
+     if (ret)
+ 	*xdist = dist;
+ #else
+-    if (geom1 == NULL || geom2 == NULL || xdist == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+     return ret;
+ }
+ 
+ GAIAGEO_DECLARE int
+@@ -531,12 +531,12 @@
+     GEOSGeom_destroy (g1);
+     GEOSGeom_destroy (g2);
+     if (ret)
+ 	*xdist = dist;
+ #else
+-    if (geom1 == NULL || geom2 == NULL || xdist == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+     return ret;
+ }
+ 
+ GAIAGEO_DECLARE int
+@@ -598,12 +598,12 @@
+     GEOSGeom_destroy (g1);
+     GEOSGeom_destroy (g2);
+     if (ret)
+ 	*xdist = dist;
+ #else
+-    if (geom1 == NULL || geom2 == NULL || xdist == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+     return ret;
+ }
+ 
+ GAIAGEO_DECLARE int
+@@ -664,12 +664,12 @@
+     GEOSGeom_destroy (g1);
+     GEOSGeom_destroy (g2);
+     if (ret)
+ 	*xdist = dist;
+ #else
+-    if (geom1 == NULL || geom2 == NULL || xdist == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+     return ret;
+ }
+ 
+ GAIAGEO_DECLARE int
+@@ -745,12 +745,11 @@
+     GEOSGeom_destroy (g2);
+     if (geo == NULL)
+ 	return NULL;
+     geo->Srid = geom->Srid;
+ #else
+-    if (geom == NULL || tolerance == 0.0)
+-	geom = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif
+     return geo;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+@@ -1241,11 +1240,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaGeosDensify_r (const void *p_cache, gaiaGeomCollPtr geom, double tolerance)
+ {
+@@ -1319,11 +1318,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaConstrainedDelaunayTriangulation_r (const void *p_cache,
+ 					gaiaGeomCollPtr geom)
+@@ -1404,11 +1403,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaGeosMakeValid_r (const void *p_cache,
+ 		     gaiaGeomCollPtr geom, int keep_collapsed)
+@@ -1507,14 +1506,13 @@
+     GEOSGeom_destroy (out);
+     if (result == NULL)
+ 	return NULL;
+     result->Srid = geom->Srid;
+ #else
+-    if (geom == NULL || tolerance == NULL)
+-	geom = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaMaximumInscribedCircle_r (const void *p_cache, gaiaGeomCollPtr geom,
+ 			      double tolerance)
+@@ -1615,14 +1613,13 @@
+     GEOSGeom_destroy (out);
+     if (result == NULL)
+ 	return NULL;
+     result->Srid = geom->Srid;
+ #else
+-    if (geom == NULL || boundary == NULL || tolerance == NULL)
+-	geom = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaLargestEmptyCircle_r (const void *p_cache, gaiaGeomCollPtr geom,
+ 			  gaiaGeomCollPtr boundary, double tolerance)
+@@ -1707,11 +1704,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaReducePrecision_r (const void *p_cache,
+ 		       gaiaGeomCollPtr geom, double grid_size)
+@@ -1788,16 +1785,16 @@
+     result = GEOSHilbertCode (g1, g2, level, code);
+     GEOSGeom_destroy (g1);
+     GEOSGeom_destroy (g2);
+     return result;
+ #else
+-    if (geom1 == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+     if (geom2 == NULL)
+ 	geom2 = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return 0;
+ }
+ 
+ GAIAGEO_DECLARE int
+ gaiaHilbertCode_r (const void *p_cache,
+ 		   gaiaGeomCollPtr geom1, gaiaGeomCollPtr geom2, int level,
+@@ -1871,14 +1868,14 @@
+     if (result == NULL)
+ 	return NULL;
+     result->Srid = geom->Srid;
+     return result;
+ #else
+-    if (geom1 == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaGeosConcaveHull_r (const void *p_cache, gaiaGeomCollPtr geom, double ratio,
+ 		       int allow_holes)
+@@ -2553,14 +2550,14 @@
+ 	return NULL;
+     geo->Srid = geom1->Srid;
+     result = arrange_shared_paths (geo);
+     gaiaFreeGeomColl (geo);
+ #else
+-    if (geom1 == NULL || geom2 == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaSharedPaths_r (const void *p_cache, gaiaGeomCollPtr geom1,
+ 		   gaiaGeomCollPtr geom2)
+@@ -2712,11 +2709,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL || fraction == 0.0)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaLineInterpolatePoint_r (const void *p_cache, gaiaGeomCollPtr geom,
+ 			    double fraction)
+@@ -3156,14 +3153,14 @@
+     else
+ 	result = -1.0;
+     GEOSGeom_destroy (g1);
+     GEOSGeom_destroy (g2);
+ #else
+-    if (geom1 == NULL || geom2 == NULL)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0; /* dead code patched */
++    (void)0; /* dead code patched */
+ #endif
+-    return result;
++    return 0.0;
+ }
+ 
+ GAIAGEO_DECLARE double
+ gaiaLineLocatePoint_r (const void *p_cache, gaiaGeomCollPtr geom1,
+ 		       gaiaGeomCollPtr geom2)
+@@ -4966,14 +4963,13 @@
+     GEOSGeom_destroy (g3);
+     if (result == NULL)
+ 	return NULL;
+     result->Srid = geom1->Srid;
+ #else
+-    if (geom1 == NULL || geom2 == NULL || tolerance == 0.0)
+-	geom1 = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaSnap_r (const void *p_cache, gaiaGeomCollPtr geom1, gaiaGeomCollPtr geom2,
+ 	    double tolerance)
+@@ -5053,11 +5049,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaLineMerge_r (const void *p_cache, gaiaGeomCollPtr geom)
+ {
+@@ -5134,11 +5130,11 @@
+     result->Srid = geom->Srid;
+ #else
+     if (geom == NULL)
+ 	geom = NULL;		/* silencing stupid compiler warnings */
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaUnaryUnion_r (const void *p_cache, gaiaGeomCollPtr geom)
+ {
+@@ -5652,14 +5648,13 @@
+     if (only_edges)
+ 	result->DeclaredType = GAIA_MULTILINESTRING;
+     else
+ 	result->DeclaredType = GAIA_MULTIPOLYGON;
+ #else
+-    if (geom == NULL || tolerance == 0.0 || only_edges == 0)
+-	geom = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaDelaunayTriangulation_r (const void *p_cache, gaiaGeomCollPtr geom,
+ 			     double tolerance, int only_edges)
+@@ -5965,69 +5960,16 @@
+     result = voronoj_postprocess (NULL, result, envelope, only_edges);
+     gaiaFreeGeomColl (envelope);
+     if (result == NULL)
+ 	return NULL;
+ #else
+-    g2 = GEOSDelaunayTriangulation (g1, tolerance, 0);
+-    GEOSGeom_destroy (g1);
+-    if (!g2)
+-	return NULL;
+-    if (geom->DimensionModel == GAIA_XY_Z)
+-	result = gaiaFromGeos_XYZ (g2);
+-    else if (geom->DimensionModel == GAIA_XY_M)
+-	result = gaiaFromGeos_XYM (g2);
+-    else if (geom->DimensionModel == GAIA_XY_Z_M)
+-	result = gaiaFromGeos_XYZM (g2);
+-    else
+-	result = gaiaFromGeos_XY (g2);
+-    GEOSGeom_destroy (g2);
+-    if (result == NULL)
+-	return NULL;
+-    pg = result->FirstPolygon;
+-    while (pg)
+-      {
+-	  /* counting how many triangles are in Delaunay */
+-	  if (delaunay_triangle_check (pg))
+-	      pgs++;
+-	  else
+-	      errs++;
+-	  pg = pg->Next;
+-      }
+-    if (pgs == 0 || errs)
+-      {
+-	  gaiaFreeGeomColl (result);
+-	  return NULL;
+-      }
+-
+-/* building the Voronoj Diagram from Delaunay */
+-    voronoj = voronoj_build (pgs, result->FirstPolygon, extra_frame_size);
+-    gaiaFreeGeomColl (result);
+-
+-/* creating the Geometry representing Voronoj */
+-    if (geom->DimensionModel == GAIA_XY_Z)
+-	result = gaiaAllocGeomCollXYZ ();
+-    else if (geom->DimensionModel == GAIA_XY_M)
+-	result = gaiaAllocGeomCollXYM ();
+-    else if (geom->DimensionModel == GAIA_XY_Z_M)
+-	result = gaiaAllocGeomCollXYZM ();
+-    else
+-	result = gaiaAllocGeomColl ();
+-    result = voronoj_export (voronoj, result, only_edges);
+-    voronoj_free (voronoj);
+-
+-    result->Srid = geom->Srid;
+-    if (only_edges)
+-	result->DeclaredType = GAIA_MULTILINESTRING;
+-    else
+-	result->DeclaredType = GAIA_MULTIPOLYGON;
++    (void)0;
+ #endif /* end GEOS_REENTRANT */
+ #else
+-    if (geom == NULL || extra_frame_size == 0.0 || tolerance == 0.0
+-	|| only_edges == 0)
+-	geom = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif /* end GEOS_USE_ONLY_R_API */
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaVoronojDiagram_r (const void *p_cache, gaiaGeomCollPtr geom,
+ 		      double extra_frame_size, double tolerance, int only_edges)
+@@ -6083,65 +6025,13 @@
+     result = voronoj_postprocess (cache, result, envelope, only_edges);
+     gaiaFreeGeomColl (envelope);
+     if (result == NULL)
+ 	return NULL;
+ #else
+-    g2 = GEOSDelaunayTriangulation_r (handle, g1, tolerance, 0);
+-    GEOSGeom_destroy_r (handle, g1);
+-    if (!g2)
+-	return NULL;
+-    if (geom->DimensionModel == GAIA_XY_Z)
+-	result = gaiaFromGeos_XYZ_r (cache, g2);
+-    else if (geom->DimensionModel == GAIA_XY_M)
+-	result = gaiaFromGeos_XYM_r (cache, g2);
+-    else if (geom->DimensionModel == GAIA_XY_Z_M)
+-	result = gaiaFromGeos_XYZM_r (cache, g2);
+-    else
+-	result = gaiaFromGeos_XY_r (cache, g2);
+-    GEOSGeom_destroy_r (handle, g2);
+-    if (result == NULL)
+-	return NULL;
+-    pg = result->FirstPolygon;
+-    while (pg)
+-      {
+-	  /* counting how many triangles are in Delaunay */
+-	  if (delaunay_triangle_check (pg))
+-	      pgs++;
+-	  else
+-	      errs++;
+-	  pg = pg->Next;
+-      }
+-    if (pgs == 0 || errs)
+-      {
+-	  gaiaFreeGeomColl (result);
+-	  return NULL;
+-      }
+-
+-/* building the Voronoj Diagram from Delaunay */
+-    voronoj =
+-	voronoj_build_r (cache, pgs, result->FirstPolygon, extra_frame_size);
+-    gaiaFreeGeomColl (result);
+-
+-/* creating the Geometry representing Voronoj */
+-    if (geom->DimensionModel == GAIA_XY_Z)
+-	result = gaiaAllocGeomCollXYZ ();
+-    else if (geom->DimensionModel == GAIA_XY_M)
+-	result = gaiaAllocGeomCollXYM ();
+-    else if (geom->DimensionModel == GAIA_XY_Z_M)
+-	result = gaiaAllocGeomCollXYZM ();
+-    else
+-	result = gaiaAllocGeomColl ();
+-    result = voronoj_export_r (cache, voronoj, result, only_edges);
+-    voronoj_free (voronoj);
+-
+-    result->Srid = geom->Srid;
+-    if (only_edges)
+-	result->DeclaredType = GAIA_MULTILINESTRING;
+-    else
+-	result->DeclaredType = GAIA_MULTIPOLYGON;
++    (void)0;
+ #endif /* end GEOS_REENTRANT */
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaConcaveHull (gaiaGeomCollPtr geom, double factor, double tolerance,
+ 		 int allow_holes)
+@@ -6199,14 +6089,13 @@
+ 	return NULL;
+     result = concave_hull;
+ 
+     result->Srid = geom->Srid;
+ #else
+-    if (geom == NULL || factor == 0.0 || tolerance == 0.0 || allow_holes == 0)
+-	geom = NULL;		/* silencing stupid compiler warnings */
++    (void)0;
+ #endif
+-    return result;
++    return NULL;
+ }
+ 
+ GAIAGEO_DECLARE gaiaGeomCollPtr
+ gaiaConcaveHull_r (const void *p_cache, gaiaGeomCollPtr geom, double factor,
+ 		   double tolerance, int allow_holes)
+
