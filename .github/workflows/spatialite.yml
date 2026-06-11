@@ -1,0 +1,60 @@
+name: Build mod_spatialite.wasm
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to publish the artifact under
+        required: false
+        default: spatialite-dev
+  push:
+    tags:
+      - "spatialite-v*"
+
+permissions:
+  contents: write
+
+env:
+  LLVM_VERSION: 21
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: github.repository == 'ggsql-dev/sqlite-wasm-rs'
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install LLVM
+        run: |
+          wget -qO llvm.sh https://apt.llvm.org/llvm.sh
+          sudo bash llvm.sh "$LLVM_VERSION"
+          sudo apt-get install -y "llvm-$LLVM_VERSION"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake sqlite3 libsqlite3-dev
+
+      - name: Build mod_spatialite.wasm
+        run: |
+          make -C loadable_extensions/spatialite -j"$(nproc)" \
+            CC="clang-$LLVM_VERSION" \
+            CXX="clang++-$LLVM_VERSION" \
+            AR="llvm-ar-$LLVM_VERSION"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mod_spatialite.wasm
+          path: loadable_extensions/spatialite/mod_spatialite.wasm
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag || 'spatialite-dev' }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || \
+            gh release create "$TAG" --title "$TAG" \
+              --notes "mod_spatialite.wasm built from $GITHUB_SHA"
+          gh release upload "$TAG" \
+            loadable_extensions/spatialite/mod_spatialite.wasm --clobber
