@@ -387,6 +387,7 @@ $(SRC)/librttopo/headers/librttopo_geom.h: $(SRC)/.rttopo.extracted
 $(WORK)/.proj-configured.stamp: $(SRC)/.proj.extracted
 	cmake -S $(SRC)/proj-9.7.1 -B $(WORK)/build-proj -G "Unix Makefiles" \
 	  -DCMAKE_BUILD_TYPE=Release \
+	  -D_TEST_SHARP_EMBED=OFF \
 	  -DEMBED_RESOURCE_FILES=ON -DUSE_ONLY_EMBEDDED_RESOURCE_FILES=ON \
 	  -DENABLE_TIFF=OFF -DENABLE_CURL=OFF -DBUILD_TESTING=OFF -DBUILD_APPS=OFF -DBUILD_PROJSYNC=OFF \
 	  $(PROJ_SQLITE)
